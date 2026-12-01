@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta http-equiv="Content-Language" content="en">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CRACTEAM IPTV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c1522; --panel:#132033; --line:#22344d; --text:#eef3f9; --muted:#8fa3bd;
+  --amber:#ffb224; --live:#ff3d52; --ok:#35d07f;
+  --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100%}
+body{background:radial-gradient(1200px 500px at 50% -10%,#1a2e4a 0%,transparent 70%),var(--bg);padding:0 0 32px}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1280px;margin:0 auto;padding:18px 20px}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:38px;height:38px;border-radius:50%;background:var(--amber);display:grid;place-items:center;color:#0c1522;font:800 22px/1 var(--display)}
+.brand h1{font:800 28px/1 var(--display);letter-spacing:.06em}
+.brand h1 span{color:var(--amber)}
+.pill{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--muted);background:var(--panel);border:1px solid var(--line);padding:7px 14px;border-radius:999px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.pill[data-s="live"] .dot{background:var(--ok);box-shadow:0 0 0 4px rgba(53,208,127,.18)}
+.pill[data-s="load"] .dot{background:var(--amber);animation:pulse 1s infinite}
+.pill[data-s="off"] .dot{background:var(--live)}
+@keyframes pulse{50%{opacity:.25}}
+
+main{max-width:1280px;margin:0 auto;padding:0 20px}
+.stage{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+.stage:fullscreen{border-radius:0;border:0;aspect-ratio:auto;width:100%;height:100%}
+.stage:-webkit-full-screen{border-radius:0;border:0;aspect-ratio:auto;width:100%;height:100%}
+video{width:100%;height:100%;display:block;background:#000;object-fit:contain}
+
+.overlay{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:rgba(8,14,24,.82);backdrop-filter:blur(4px)}
+.overlay.show{display:flex}
+.overlay h2{font:700 30px/1.1 var(--display);letter-spacing:.03em}
+.overlay p{color:var(--muted);max-width:420px;font-size:15px;line-height:1.5}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--amber);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.btn{font:600 15px var(--body);color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 18px;cursor:pointer;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--amber)}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#0c1522}
+
+.bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:34px 16px 14px;background:linear-gradient(transparent,rgba(5,10,18,.9));transition:opacity .25s;z-index:2}
+.stage.idle .bar{opacity:0;pointer-events:none}
+.stage.idle{cursor:none}
+.ib{width:42px;height:42px;display:grid;place-items:center;background:none;border:0;color:var(--text);border-radius:10px;cursor:pointer}
+.ib:hover{background:rgba(255,255,255,.12)}
+.ib svg{width:24px;height:24px;fill:currentColor}
+.badge{display:flex;align-items:center;gap:7px;font:700 15px var(--display);letter-spacing:.08em;background:var(--live);padding:4px 10px;border-radius:6px}
+.badge i{width:7px;height:7px;border-radius:50%;background:#fff}
+.sp{flex:1}
+input[type=range]{accent-color:var(--amber);width:90px;cursor:pointer}
+
+.top{position:absolute;top:14px;left:16px;z-index:2;transition:opacity .25s;font:700 18px var(--display);letter-spacing:.1em;color:rgba(255,255,255,.85);text-shadow:0 1px 6px #000}
+.stage.idle .top{opacity:0}
+
+.servers{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap;align-items:center}
+.servers h3{font:700 18px var(--display);letter-spacing:.06em;color:var(--muted);margin-right:4px}
+.srv{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 18px;font:600 16px var(--body);cursor:pointer;min-width:190px;text-align:left}
+.srv small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+.srv .dot{flex:none}
+.srv[aria-pressed="true"]{border-color:var(--amber);background:#1a2a42}
+.srv[data-s="ok"] .dot{background:var(--ok)}
+.srv[data-s="bad"] .dot{background:var(--live)}
+.srv[data-s="try"] .dot{background:var(--amber);animation:pulse 1s infinite}
+.note{margin-top:20px;color:var(--muted);font-size:14px;line-height:1.55;max-width:70ch}
+footer{max-width:1280px;margin:28px auto 0;padding:0 20px;color:var(--muted);font-size:13px}
+
+@media(max-width:600px){
+  header{padding:14px}main{padding:0 12px}
+  .brand h1{font-size:22px}.mark{width:32px;height:32px;font-size:18px}
+  input[type=range]{display:none}.ib{width:38px;height:38px}
+  .srv{min-width:0;flex:1}
+  .stage{border-radius:10px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body translate="no" class="notranslate">
+<header>
+  <div class="brand notranslate" translate="no">
+    <div class="mark" aria-hidden="true">C</div>
+    <h1>CRACTEAM <span>IPTV</span></h1>
+  </div>
+  <div class="pill notranslate" translate="no" id="pill" data-s="load" role="status"><span class="dot"></span><span id="pillText">Connecting…</span></div>
+</header>
+
+<main>
+  <section class="stage notranslate" translate="no" id="stage" aria-label="Match player">
+    <video id="v" playsinline autoplay muted></video>
+    <div class="top notranslate" translate="no">CRACTEAM IPTV</div>
+
+    <div class="overlay show" id="loading"><div class="spin"></div><p id="loadText">Loading the match…</p></div>
+    <div class="overlay" id="error">
+      <h2>Stream unavailable</h2>
+      <p>Both servers are offline right now. Check your connection and try again.</p>
+      <button class="btn primary" id="retry">Try again</button>
+    </div>
+
+    <div class="bar" id="bar">
+      <button class="ib" id="play" aria-label="Pause"><svg viewBox="0 0 24 24" id="playIco"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+      <button class="ib" id="mute" aria-label="Unmute"><svg viewBox="0 0 24 24" id="muteIco"><path d="M3 9v6h4l5 4V5L7 9H3zm13.6 3 2.4-2.4-1.4-1.4-2.4 2.4-2.4-2.4-1.4 1.4 2.4 2.4-2.4 2.4 1.4 1.4 2.4-2.4 2.4 2.4 1.4-1.4z"/></svg></button>
+      <input type="range" id="vol" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+      <div class="badge"><i></i>LIVE</div>
+      <div class="sp"></div>
+      <button class="ib" id="pip" aria-label="Picture in picture"><svg viewBox="0 0 24 24"><path d="M19 7h-8v6h8V7zm2-4H3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H3V5h18v14z"/></svg></button>
+      <button class="ib" id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24" id="fsIco"><path d="M5 5h5v2H7v3H5V5zm9 0h5v5h-2V7h-3V5zM5 14h2v3h3v2H5v-5zm12 0h2v5h-5v-2h3v-3z"/></svg></button>
+    </div>
+  </section>
+
+  <div class="servers notranslate" translate="no" id="servers">
+    <h3>Servers</h3>
+  </div>
+  <p class="note">If the picture stops, the player switches to the other server by itself. You can also pick a server above. Double-click the video for full screen.</p>
+</main>
+<footer class="notranslate" translate="no">CRACTEAM IPTV · Live match streaming</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
+<script>
+(function(){
+  var SOURCES=[
+    {name:"Server 1",url:"http://92.113.151.217/salla-freetv/index.m3u8"},
+    {name:"Server 2",url:"http://92.113.151.217/test3/index.m3u8"}
+  ];
+  var WATCHDOG_MS=20000;
+
+  var $=function(id){return document.getElementById(id)};
+  var v=$("v"),stage=$("stage"),pill=$("pill"),pillText=$("pillText");
+  var loading=$("loading"),loadText=$("loadText"),errBox=$("error");
+  var hls=null,cur=0,failed={},timer=null,netRetries=0,idleT=null;
+
+  /* ---------- server buttons ---------- */
+  var box=$("servers"),btns=[];
+  SOURCES.forEach(function(s,i){
+    var b=document.createElement("button");
+    b.className="srv notranslate";b.setAttribute("translate","no");b.type="button";b.setAttribute("aria-pressed","false");
+    b.innerHTML='<span class="dot"></span><span>'+s.name+'<small>Checking…</small></span>';
+    b.onclick=function(){failed={};load(i)};
+    box.appendChild(b);btns.push(b);
+  });
+  function mark(i,state,label){
+    btns[i].dataset.s=state;
+    btns[i].querySelector("small").textContent=label;
+  }
+  function select(i){
+    btns.forEach(function(b,k){b.setAttribute("aria-pressed",k===i?"true":"false")});
+  }
+  function status(s,t){pill.dataset.s=s;pillText.textContent=t}
+
+  /* ---------- loading with failover ---------- */
+  function cleanup(){
+    clearTimeout(timer);
+    if(hls){hls.destroy();hls=null}
+  }
+  function load(i){
+    cleanup();cur=i;netRetries=0;
+    select(i);mark(i,"try","Connecting…");
+    status("load","Connecting to "+SOURCES[i].name);
+    loadText.textContent="Connecting to "+SOURCES[i].name+"…";
+    loading.classList.add("show");errBox.classList.remove("show");
+    var url=SOURCES[i].url;
+
+    timer=setTimeout(function(){fail(i)},WATCHDOG_MS);
+
+    if(window.Hls&&Hls.isSupported()){
+      hls=new Hls({lowLatencyMode:true,maxBufferLength:30,manifestLoadingMaxRetry:1,levelLoadingMaxRetry:2,fragLoadingMaxRetry:3});
+      hls.loadSource(url);
+      hls.attachMedia(v);
+      hls.on(Hls.Events.ERROR,function(_,d){
+        if(!d.fatal)return;
+        if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&netRetries<2){netRetries++;hls.recoverMediaError();return}
+        fail(i);
+      });
+    }else if(v.canPlayType("application/vnd.apple.mpegurl")){
+      v.src=url;
+      v.onerror=function(){fail(i)};
+    }else{
+      fail(i);return;
+    }
+    v.play().catch(function(){});
+  }
+  function fail(i){
+    if(i!==cur)return;
+    clearTimeout(timer);
+    failed[i]=true;mark(i,"bad","Offline");
+    var next=-1;
+    for(var k=1;k<=SOURCES.length;k++){
+      var j=(i+k)%SOURCES.length;
+      if(!failed[j]){next=j;break}
+    }
+    if(next>=0){load(next)}
+    else{
+      cleanup();
+      loading.classList.remove("show");errBox.classList.add("show");
+      status("off","Offline");
+    }
+  }
+  function playing(){
+    clearTimeout(timer);
+    failed[cur]=false;
+    mark(cur,"ok","Live now");
+    loading.classList.remove("show");errBox.classList.remove("show");
+    status("live","Live · "+SOURCES[cur].name);
+  }
+  v.addEventListener("playing",playing);
+  v.addEventListener("waiting",function(){if(!v.paused){loadText.textContent="Buffering…";loading.classList.add("show")}});
+  v.addEventListener("canplay",function(){loading.classList.remove("show")});
+  $("retry").onclick=function(){failed={};load(0)};
+
+  /* ---------- controls ---------- */
+  var P={pause:"M6 5h4v14H6zM14 5h4v14h-4z",play:"M8 5v14l11-7z"};
+  var M={off:"M3 9v6h4l5 4V5L7 9H3zm13.6 3 2.4-2.4-1.4-1.4-2.4 2.4-2.4-2.4-1.4 1.4 2.4 2.4-2.4 2.4 1.4 1.4 2.4-2.4 2.4 2.4 1.4-1.4z",
+         on:"M3 9v6h4l5 4V5L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"};
+  function syncPlay(){
+    $("playIco").firstChild.setAttribute("d",v.paused?P.play:P.pause);
+    $("play").setAttribute("aria-label",v.paused?"Play":"Pause");
+  }
+  function syncMute(){
+    var m=v.muted||v.volume===0;
+    $("muteIco").firstChild.setAttribute("d",m?M.off:M.on);
+    $("mute").setAttribute("aria-label",m?"Unmute":"Mute");
+    $("vol").value=m?0:v.volume;
+  }
+  v.addEventListener("play",syncPlay);v.addEventListener("pause",syncPlay);
+  v.addEventListener("volumechange",syncMute);
+  $("play").onclick=function(){
+    if(v.paused){
+      // live stream: jump to the live edge when resuming
+      if(hls&&hls.liveSyncPosition)v.currentTime=hls.liveSyncPosition;
+      v.play()
+    }else v.pause();
+  };
+  $("mute").onclick=function(){
+    if(v.muted||v.volume===0){v.muted=false;if(v.volume===0)v.volume=.7}
+    else v.muted=true;
+  };
+  $("vol").oninput=function(){v.volume=+this.value;v.muted=this.value==="0"};
+
+  /* ---------- full screen ---------- */
+  function isFs(){return document.fullscreenElement||document.webkitFullscreenElement}
+  function toggleFs(){
+    if(isFs()){
+      (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    }else if(stage.requestFullscreen){stage.requestFullscreen().catch(function(){})}
+    else if(stage.webkitRequestFullscreen){stage.webkitRequestFullscreen()}
+    else if(v.webkitEnterFullscreen){v.webkitEnterFullscreen()}   // iPhone Safari
+  }
+  var FS_IN="M5 5h5v2H7v3H5V5zm9 0h5v5h-2V7h-3V5zM5 14h2v3h3v2H5v-5zm12 0h2v5h-5v-2h3v-3z";
+  var FS_OUT="M8 5h2v5H5V8h3V5zm6 0h2v3h3v2h-5V5zM5 14h5v5H8v-3H5v-2zm9 0h5v2h-3v3h-2v-5z";
+  function syncFs(){
+    $("fsIco").firstChild.setAttribute("d",isFs()?FS_OUT:FS_IN);
+    $("fs").setAttribute("aria-label",isFs()?"Exit full screen":"Full screen");
+  }
+  document.addEventListener("fullscreenchange",syncFs);
+  document.addEventListener("webkitfullscreenchange",syncFs);
+  $("fs").onclick=toggleFs;
+  v.addEventListener("dblclick",toggleFs);
+  v.addEventListener("click",function(){$("play").click()});
+
+  $("pip").onclick=function(){
+    if(document.pictureInPictureElement)document.exitPictureInPicture();
+    else if(v.requestPictureInPicture)v.requestPictureInPicture().catch(function(){});
+  };
+  if(!document.pictureInPictureEnabled)$("pip").style.display="none";
+
+  /* ---------- auto-hide controls ---------- */
+  function wake(){
+    stage.classList.remove("idle");
+    clearTimeout(idleT);
+    idleT=setTimeout(function(){if(!v.paused)stage.classList.add("idle")},3000);
+  }
+  ["mousemove","touchstart","keydown","click"].forEach(function(e){stage.addEventListener(e,wake,{passive:true})});
+  wake();
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener("keydown",function(e){
+    if(/INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=="range")return;
+    if(e.key==="f"||e.key==="F"){toggleFs()}
+    else if(e.key==="m"||e.key==="M"){$("mute").click()}
+    else if(e.key===" "&&e.target.tagName!=="BUTTON"){e.preventDefault();$("play").click()}
+  });
+
+  syncMute();syncPlay();
+  load(0);
+})();
+</script>
+</body>
+</html>
